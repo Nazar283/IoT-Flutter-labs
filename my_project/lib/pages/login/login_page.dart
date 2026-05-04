@@ -2,13 +2,19 @@ import 'package:flutter/material.dart';
 
 import 'package:my_project/core/routing/app_routes.dart';
 import 'package:my_project/domain/services/auth_service.dart';
+import 'package:my_project/domain/services/connectivity_service.dart';
 import 'package:my_project/widgets/app_button.dart';
 import 'package:my_project/widgets/app_text_field.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({required this.authService, super.key});
+  const LoginPage({
+    required this.authService,
+    required this.connectivityService,
+    super.key,
+  });
 
   final AuthService authService;
+  final ConnectivityService connectivityService;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -32,6 +38,15 @@ class _LoginPageState extends State<LoginPage> {
       _errorMessage = null;
       _isLoading = true;
     });
+    final connected =
+        await widget.connectivityService.isConnected();
+    if (!connected) {
+      setState(() {
+        _isLoading = false;
+        _errorMessage = 'No internet connection. Check your network.';
+      });
+      return;
+    }
     final error = await widget.authService.login(
       _emailController.text.trim().toLowerCase(),
       _passwordController.text,
@@ -61,7 +76,10 @@ class _LoginPageState extends State<LoginPage> {
               children: [
                 const Text(
                   'CipherLink IoT',
-                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
@@ -71,7 +89,10 @@ class _LoginPageState extends State<LoginPage> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 40),
-                AppTextField(hint: 'Email', controller: _emailController),
+                AppTextField(
+                  hint: 'Email',
+                  controller: _emailController,
+                ),
                 const SizedBox(height: 16),
                 AppTextField(
                   hint: 'Password',
@@ -92,7 +113,10 @@ class _LoginPageState extends State<LoginPage> {
                 if (_isLoading)
                   const Center(child: CircularProgressIndicator())
                 else
-                  AppButton(text: 'Sign in', onPressed: _handleLogin),
+                  AppButton(
+                    text: 'Sign in',
+                    onPressed: _handleLogin,
+                  ),
                 const SizedBox(height: 16),
                 TextButton(
                   onPressed: () =>
