@@ -6,9 +6,9 @@ class AppButton extends StatelessWidget {
   final bool fullWidth;
 
   const AppButton({
-    super.key,
     required this.text,
     required this.onPressed,
+    super.key,
     this.fullWidth = true,
   });
 

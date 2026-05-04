@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../pages/home/home_page.dart';
-import '../../pages/login/login_page.dart';
-import '../../pages/profile/profile_page.dart';
-import '../../pages/register/register_page.dart';
-import '../theme/theme_controller.dart';
+import 'package:my_project/core/theme/theme_controller.dart';
+import 'package:my_project/domain/services/auth_service.dart';
+import 'package:my_project/domain/services/device_service.dart';
+import 'package:my_project/pages/home/home_page.dart';
+import 'package:my_project/pages/login/login_page.dart';
+import 'package:my_project/pages/profile/profile_page.dart';
+import 'package:my_project/pages/register/register_page.dart';
 
 class AppRoutes {
   static const String login = '/login';
@@ -12,12 +14,20 @@ class AppRoutes {
   static const String home = '/home';
   static const String profile = '/profile';
 
-  static Map<String, WidgetBuilder> routes(ThemeController themeController) {
+  static Map<String, WidgetBuilder> routes(
+    ThemeController themeController,
+    AuthService authService,
+    DeviceService deviceService,
+  ) {
     return {
-      login: (_) => const LoginPage(),
-      register: (_) => const RegisterPage(),
-      home: (_) => const HomePage(),
-      profile: (_) => ProfilePage(themeController: themeController),
+      login: (_) => LoginPage(authService: authService),
+      register: (_) => RegisterPage(authService: authService),
+      home: (_) =>
+          HomePage(authService: authService, deviceService: deviceService),
+      profile: (_) => ProfilePage(
+        themeController: themeController,
+        authService: authService,
+      ),
     };
   }
 }

@@ -5,10 +5,7 @@ class AppTheme {
   static const Color _darkPrimary = Color(0xFF14B8A6);
 
   static ThemeData get lightTheme {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: _lightPrimary,
-      brightness: Brightness.light,
-    );
+    final colorScheme = ColorScheme.fromSeed(seedColor: _lightPrimary);
 
     return ThemeData(
       useMaterial3: true,
