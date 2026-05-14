@@ -47,7 +47,11 @@ class _ShakeTorchListenerState extends State<ShakeTorchListener> {
     _active = true;
     await TorchPlugin.turnOn(context);
     await Future<void>.delayed(Duration(seconds: seconds));
-    if (!mounted) return;
+    if (!mounted) {
+      await TorchPlugin.turnOffSafe();
+      _active = false;
+      return;
+    }
     await TorchPlugin.turnOff(context);
     await Future<void>.delayed(const Duration(seconds: 2));
     _active = false;
@@ -56,7 +60,7 @@ class _ShakeTorchListenerState extends State<ShakeTorchListener> {
   @override
   void dispose() {
     _sub?.cancel();
-    TorchPlugin.turnOff(context);
+    TorchPlugin.turnOffSafe();
     super.dispose();
   }
 
