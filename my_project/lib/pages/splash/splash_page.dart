@@ -1,18 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:my_project/core/routing/app_routes.dart';
-import 'package:my_project/domain/services/auth_service.dart';
-import 'package:my_project/domain/services/connectivity_service.dart';
+import 'package:my_project/cubits/auth/auth_cubit.dart';
+import 'package:my_project/cubits/connectivity/connectivity_cubit.dart';
 
 class SplashPage extends StatefulWidget {
-  const SplashPage({
-    required this.authService,
-    required this.connectivityService,
-    super.key,
-  });
-
-  final AuthService authService;
-  final ConnectivityService connectivityService;
+  const SplashPage({super.key});
 
   @override
   State<SplashPage> createState() => _SplashPageState();
@@ -22,17 +16,17 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
-    _checkSession();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkSession());
   }
 
   Future<void> _checkSession() async {
-    final loggedIn = await widget.authService.tryAutoLogin();
+    // Auto-login exception: calling API via cubit is allowed here
+    final loggedIn = await context.read<AuthCubit>().tryAutoLogin();
     if (!mounted) return;
     if (loggedIn) {
-      final connected = await widget.connectivityService.isConnected();
-      if (!mounted) return;
       await Navigator.pushReplacementNamed(context, AppRoutes.home);
-      if (!connected && mounted) {
+      if (!mounted) return;
+      if (!context.read<ConnectivityCubit>().state) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('No internet connection. Limited mode.'),

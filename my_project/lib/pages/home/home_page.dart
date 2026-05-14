@@ -1,52 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:my_project/core/routing/app_routes.dart';
-import 'package:my_project/domain/services/auth_service.dart';
-import 'package:my_project/domain/services/connectivity_service.dart';
-import 'package:my_project/domain/services/device_service.dart';
-import 'package:my_project/domain/services/mqtt_service.dart';
+import 'package:my_project/cubits/auth/auth_cubit.dart';
+import 'package:my_project/cubits/device/device_cubit.dart';
+import 'package:my_project/cubits/device/device_state.dart';
 import 'package:my_project/models/device_model.dart';
 import 'package:my_project/widgets/confirm_dialog.dart';
 import 'package:my_project/widgets/device_form_dialog.dart';
 import 'package:my_project/widgets/home_body.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({
-    required this.authService,
-    required this.deviceService,
-    required this.connectivityService,
-    required this.mqttService,
-    super.key,
-  });
-
-  final AuthService authService;
-  final DeviceService deviceService;
-  final ConnectivityService connectivityService;
-  final MqttService mqttService;
+  const HomePage({super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
-  late Future<List<DeviceModel>> _devicesFuture;
+  // TextEditingController is an allowed exception for StatefulWidget
+  final _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _devicesFuture = _loadDevices();
+    context.read<DeviceCubit>().load();
   }
 
-  Future<List<DeviceModel>> _loadDevices() async {
-    final devices = await widget.deviceService.getDevices();
-    if (devices.isNotEmpty) return devices;
-    await widget.deviceService.seedDefaultDevicesIfEmpty();
-    return widget.deviceService.getDevices();
-  }
-
-  Future<void> _refreshDevices() async {
-    setState(() => _devicesFuture = _loadDevices());
-    await _devicesFuture;
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _showDeviceDialog([DeviceModel? device]) async {
@@ -54,20 +38,14 @@ class _HomePageState extends State<HomePage> {
       context: context,
       builder: (_) => DeviceFormDialog(device: device),
     );
-    if (result == null) return;
-    if (device == null) {
-      await widget.deviceService.addDevice(result);
-    } else {
-      await widget.deviceService.updateDevice(result);
+    if (result == null || !mounted) {
+      return;
     }
-    if (!mounted) return;
-    await _refreshDevices();
-  }
-
-  Future<void> _deleteDevice(String id) async {
-    await widget.deviceService.deleteDevice(id);
-    if (!mounted) return;
-    await _refreshDevices();
+    if (device == null) {
+      await context.read<DeviceCubit>().add(result);
+    } else {
+      await context.read<DeviceCubit>().update(result);
+    }
   }
 
   Future<void> _handleLogout() async {
@@ -79,14 +57,17 @@ class _HomePageState extends State<HomePage> {
         confirmText: 'Sign out',
       ),
     );
-    if (confirm != true) return;
-    await widget.authService.logout();
-    if (!mounted) return;
-    await Navigator.pushNamedAndRemoveUntil(
-      context,
-      AppRoutes.login,
-      (_) => false,
-    );
+    if (confirm != true || !mounted) {
+      return;
+    }
+    await context.read<AuthCubit>().logout();
+    if (mounted) {
+      await Navigator.pushNamedAndRemoveUntil(
+        context,
+        AppRoutes.login,
+        (_) => false,
+      );
+    }
   }
 
   @override
@@ -97,30 +78,51 @@ class _HomePageState extends State<HomePage> {
         : width > 450
         ? 2
         : 1;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('CipherLink IoT'),
-        actions: [
-          IconButton(
-            onPressed: () => Navigator.pushNamed(context, AppRoutes.profile),
-            icon: const Icon(Icons.person),
+    return BlocBuilder<DeviceCubit, DeviceState>(
+      builder: (ctx, state) {
+        final isSearching = state is DeviceLoaded && state.isSearching;
+        return Scaffold(
+          appBar: AppBar(
+            title: isSearching
+                ? TextField(
+                    controller: _searchController,
+                    autofocus: true,
+                    decoration: const InputDecoration(
+                      hintText: 'Search devices…',
+                      border: InputBorder.none,
+                    ),
+                    onChanged: (q) => context.read<DeviceCubit>().search(q),
+                  )
+                : const Text('CipherLink IoT'),
+            actions: [
+              IconButton(
+                icon: Icon(isSearching ? Icons.close : Icons.search),
+                onPressed: () {
+                  _searchController.clear();
+                  context.read<DeviceCubit>().toggleSearch();
+                },
+              ),
+              IconButton(
+                onPressed: () => Navigator.pushNamed(ctx, AppRoutes.profile),
+                icon: const Icon(Icons.person),
+              ),
+              IconButton(
+                onPressed: _handleLogout,
+                icon: const Icon(Icons.logout),
+              ),
+            ],
           ),
-          IconButton(onPressed: _handleLogout, icon: const Icon(Icons.logout)),
-        ],
-      ),
-      body: HomeBody(
-        connectivityService: widget.connectivityService,
-        mqttService: widget.mqttService,
-        devicesFuture: _devicesFuture,
-        columns: columns,
-        onRefresh: _refreshDevices,
-        onEdit: _showDeviceDialog,
-        onDelete: _deleteDevice,
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _showDeviceDialog,
-        child: const Icon(Icons.add),
-      ),
+          body: HomeBody(
+            columns: columns,
+            onEdit: _showDeviceDialog,
+            onDelete: context.read<DeviceCubit>().delete,
+          ),
+          floatingActionButton: FloatingActionButton(
+            onPressed: _showDeviceDialog,
+            child: const Icon(Icons.add),
+          ),
+        );
+      },
     );
   }
 }

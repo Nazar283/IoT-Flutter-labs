@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:my_project/core/theme/theme_controller.dart';
+import 'package:my_project/cubits/theme/theme_cubit.dart';
 import 'package:my_project/domain/models/user_model.dart';
 import 'package:my_project/widgets/app_button.dart';
 import 'package:my_project/widgets/app_text_field.dart';
@@ -15,7 +16,6 @@ class ProfileBody extends StatelessWidget {
     required this.nameError,
     required this.emailError,
     required this.isSaving,
-    required this.themeController,
     required this.onSave,
     required this.onDelete,
     super.key,
@@ -28,7 +28,6 @@ class ProfileBody extends StatelessWidget {
   final String? nameError;
   final String? emailError;
   final bool isSaving;
-  final ThemeController themeController;
   final VoidCallback onSave;
   final VoidCallback onDelete;
 
@@ -99,11 +98,10 @@ class ProfileBody extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text('Dark Mode', style: TextStyle(fontSize: 16)),
-                  AnimatedBuilder(
-                    animation: themeController,
-                    builder: (_, _) => Switch(
-                      value: themeController.isDark,
-                      onChanged: themeController.toggleTheme,
+                  BlocBuilder<ThemeCubit, ThemeMode>(
+                    builder: (ctx, mode) => Switch(
+                      value: mode == ThemeMode.dark,
+                      onChanged: ctx.read<ThemeCubit>().toggle,
                     ),
                   ),
                 ],
