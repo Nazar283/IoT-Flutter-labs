@@ -12,14 +12,8 @@ import 'package:my_project/widgets/device_grid.dart';
 import 'package:my_project/widgets/mqtt_sensor_card.dart';
 
 class HomeBody extends StatelessWidget {
-  const HomeBody({
-    required this.columns,
-    required this.onEdit,
-    required this.onDelete,
-    super.key,
-  });
+  const HomeBody({required this.onEdit, required this.onDelete, super.key});
 
-  final int columns;
   final void Function(DeviceModel) onEdit;
   final void Function(String) onDelete;
 
@@ -49,7 +43,6 @@ class HomeBody extends StatelessWidget {
           child: DeviceGrid(
             devices: devices,
             isLoading: isLoading,
-            columns: columns,
             onRefresh: () => context.read<DeviceCubit>().load(),
             onEdit: onEdit,
             onDelete: onDelete,

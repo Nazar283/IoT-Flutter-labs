@@ -72,12 +72,6 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final columns = width > 700
-        ? 3
-        : width > 450
-        ? 2
-        : 1;
     return BlocBuilder<DeviceCubit, DeviceState>(
       builder: (ctx, state) {
         final isSearching = state is DeviceLoaded && state.isSearching;
@@ -113,7 +107,6 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
           body: HomeBody(
-            columns: columns,
             onEdit: _showDeviceDialog,
             onDelete: context.read<DeviceCubit>().delete,
           ),

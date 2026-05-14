@@ -7,7 +7,6 @@ class DeviceGrid extends StatelessWidget {
   const DeviceGrid({
     required this.devices,
     required this.isLoading,
-    required this.columns,
     required this.onRefresh,
     required this.onEdit,
     required this.onDelete,
@@ -16,7 +15,6 @@ class DeviceGrid extends StatelessWidget {
 
   final List<DeviceModel> devices;
   final bool isLoading;
-  final int columns;
   final Future<void> Function() onRefresh;
   final void Function(DeviceModel) onEdit;
   final void Function(String) onDelete;
@@ -31,11 +29,17 @@ class DeviceGrid extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.devices_other, size: 64),
+            Icon(
+              Icons.devices_other,
+              size: 64,
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
             const SizedBox(height: 16),
             Text(
               'No devices found',
-              style: Theme.of(context).textTheme.titleMedium,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: Theme.of(context).colorScheme.outline,
+              ),
             ),
           ],
         ),
@@ -43,26 +47,22 @@ class DeviceGrid extends StatelessWidget {
     }
     return RefreshIndicator(
       onRefresh: onRefresh,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: GridView.builder(
-          itemCount: devices.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
-          ),
-          itemBuilder: (context, index) {
-            final device = devices[index];
-            return DeviceCard(
+      child: ListView.builder(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        itemCount: devices.length,
+        itemBuilder: (context, index) {
+          final device = devices[index];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: DeviceCard(
               name: device.name,
               icon: device.icon,
               status: device.status,
               onEdit: () => onEdit(device),
               onDelete: () => onDelete(device.id),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }
