@@ -5,9 +5,8 @@ import 'package:my_project/core/theme/theme_controller.dart';
 import 'package:my_project/core/validators/validators.dart';
 import 'package:my_project/domain/models/user_model.dart';
 import 'package:my_project/domain/services/auth_service.dart';
-import 'package:my_project/widgets/app_button.dart';
-import 'package:my_project/widgets/app_text_field.dart';
-import 'package:my_project/widgets/info_tile.dart';
+import 'package:my_project/widgets/confirm_dialog.dart';
+import 'package:my_project/widgets/profile_body.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({
@@ -81,25 +80,13 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _deleteAccount() async {
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Delete Account'),
-        content: const Text(
-          'Are you sure you want to delete your account? '
-          'This cannot be undone.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(
-              'Delete',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          ),
-        ],
+      builder: (_) => const ConfirmDialog(
+        title: 'Delete Account',
+        content:
+            'Are you sure you want to delete your account? '
+            'This cannot be undone.',
+        confirmText: 'Delete',
+        destructive: true,
       ),
     );
     if (confirm != true) return;
@@ -114,8 +101,6 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final user = _user;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Profile'),
@@ -129,95 +114,17 @@ class _ProfilePageState extends State<ProfilePage> {
             IconButton(onPressed: _cancelEdit, icon: const Icon(Icons.close)),
         ],
       ),
-      body: Center(
-        child: Container(
-          width: width > 600 ? 500 : double.infinity,
-          padding: const EdgeInsets.all(20),
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const CircleAvatar(
-                  radius: 40,
-                  child: Icon(Icons.person, size: 40),
-                ),
-                const SizedBox(height: 16),
-                if (!_isEditing)
-                  Center(
-                    child: Text(
-                      user?.fullName ?? '',
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  )
-                else ...[
-                  AppTextField(
-                    hint: 'Full name',
-                    controller: _nameController,
-                    errorText: _nameError,
-                  ),
-                  const SizedBox(height: 12),
-                  AppTextField(
-                    hint: 'Email',
-                    controller: _emailController,
-                    errorText: _emailError,
-                  ),
-                  const SizedBox(height: 16),
-                  if (_isSaving)
-                    const Center(child: CircularProgressIndicator())
-                  else
-                    AppButton(text: 'Save changes', onPressed: _saveChanges),
-                ],
-                const SizedBox(height: 20),
-                if (!_isEditing) ...[
-                  InfoTile(
-                    icon: Icons.email,
-                    title: 'Email',
-                    value: user?.email ?? '',
-                  ),
-                  const InfoTile(
-                    icon: Icons.security,
-                    title: 'Security Level',
-                    value: 'End-to-End Encryption',
-                  ),
-                  const InfoTile(
-                    icon: Icons.lock,
-                    title: 'Protocol',
-                    value: 'AES-256 + RSA',
-                  ),
-                ],
-                const SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Dark Mode', style: TextStyle(fontSize: 16)),
-                    AnimatedBuilder(
-                      animation: widget.themeController,
-                      builder: (_, _) => Switch(
-                        value: widget.themeController.isDark,
-                        onChanged: widget.themeController.toggleTheme,
-                      ),
-                    ),
-                  ],
-                ),
-                if (!_isEditing) ...[
-                  const SizedBox(height: 12),
-                  TextButton(
-                    onPressed: _deleteAccount,
-                    child: Text(
-                      'Delete Account',
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
+      body: ProfileBody(
+        user: _user,
+        isEditing: _isEditing,
+        nameController: _nameController,
+        emailController: _emailController,
+        nameError: _nameError,
+        emailError: _emailError,
+        isSaving: _isSaving,
+        themeController: widget.themeController,
+        onSave: _saveChanges,
+        onDelete: _deleteAccount,
       ),
     );
   }

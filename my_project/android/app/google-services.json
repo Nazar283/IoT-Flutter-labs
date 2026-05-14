@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1018956336935",
+    "project_id": "iot-flutter-aa35b",
+    "storage_bucket": "iot-flutter-aa35b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1018956336935:android:f6fb5fbdf4b1873b9ca302",
+        "android_client_info": {
+          "package_name": "com.example.my_project"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCx65BrKWrcnSAwaOZwgxx_BtWmyvywKkI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

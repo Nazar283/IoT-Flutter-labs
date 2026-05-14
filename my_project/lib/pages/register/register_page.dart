@@ -4,8 +4,7 @@ import 'package:my_project/core/routing/app_routes.dart';
 import 'package:my_project/core/validators/validators.dart';
 import 'package:my_project/domain/models/user_model.dart';
 import 'package:my_project/domain/services/auth_service.dart';
-import 'package:my_project/widgets/app_button.dart';
-import 'package:my_project/widgets/app_text_field.dart';
+import 'package:my_project/widgets/register_form.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({required this.authService, super.key});
@@ -53,10 +52,12 @@ class _RegisterPageState extends State<RegisterPage> {
       _confirmPasswordError = confirmError;
       _generalError = null;
     });
-    if (nameError != null ||
-        emailError != null ||
-        passwordError != null ||
-        confirmError != null) {
+    if ([
+      nameError,
+      emailError,
+      passwordError,
+      confirmError,
+    ].any((e) => e != null)) {
       return;
     }
     setState(() => _isLoading = true);
@@ -67,7 +68,9 @@ class _RegisterPageState extends State<RegisterPage> {
       password: _passwordController.text,
     );
     final error = await widget.authService.register(user);
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     setState(() {
       _isLoading = false;
       _generalError = error;
@@ -79,73 +82,20 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: AppBar(),
-      body: Center(
-        child: SingleChildScrollView(
-          child: Container(
-            padding: const EdgeInsets.all(24),
-            width: width > 500 ? 420 : double.infinity,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Create account',
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 32),
-                AppTextField(
-                  hint: 'Full name',
-                  controller: _nameController,
-                  errorText: _nameError,
-                ),
-                const SizedBox(height: 16),
-                AppTextField(
-                  hint: 'Email',
-                  controller: _emailController,
-                  errorText: _emailError,
-                ),
-                const SizedBox(height: 16),
-                AppTextField(
-                  hint: 'Password',
-                  obscure: true,
-                  controller: _passwordController,
-                  errorText: _passwordError,
-                ),
-                const SizedBox(height: 16),
-                AppTextField(
-                  hint: 'Confirm password',
-                  obscure: true,
-                  controller: _confirmPasswordController,
-                  errorText: _confirmPasswordError,
-                ),
-                if (_generalError != null) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    _generalError!,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-                const SizedBox(height: 24),
-                if (_isLoading)
-                  const Center(child: CircularProgressIndicator())
-                else
-                  AppButton(text: 'Register', onPressed: _handleRegister),
-                const SizedBox(height: 16),
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Back to login'),
-                ),
-              ],
-            ),
-          ),
-        ),
+      body: RegisterForm(
+        nameController: _nameController,
+        emailController: _emailController,
+        passwordController: _passwordController,
+        confirmPasswordController: _confirmPasswordController,
+        nameError: _nameError,
+        emailError: _emailError,
+        passwordError: _passwordError,
+        confirmPasswordError: _confirmPasswordError,
+        generalError: _generalError,
+        isLoading: _isLoading,
+        onRegister: _handleRegister,
       ),
     );
   }
