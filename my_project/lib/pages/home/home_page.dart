@@ -9,6 +9,7 @@ import 'package:my_project/models/device_model.dart';
 import 'package:my_project/widgets/confirm_dialog.dart';
 import 'package:my_project/widgets/device_form_dialog.dart';
 import 'package:my_project/widgets/home_body.dart';
+import 'package:my_project/widgets/shake_torch_listener.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -75,44 +76,46 @@ class _HomePageState extends State<HomePage> {
     return BlocBuilder<DeviceCubit, DeviceState>(
       builder: (ctx, state) {
         final isSearching = state is DeviceLoaded && state.isSearching;
-        return Scaffold(
-          appBar: AppBar(
-            title: isSearching
-                ? TextField(
-                    controller: _searchController,
-                    autofocus: true,
-                    decoration: const InputDecoration(
-                      hintText: 'Search devices…',
-                      border: InputBorder.none,
-                    ),
-                    onChanged: (q) => context.read<DeviceCubit>().search(q),
-                  )
-                : const Text('CipherLink IoT'),
-            actions: [
-              IconButton(
-                icon: Icon(isSearching ? Icons.close : Icons.search),
-                onPressed: () {
-                  _searchController.clear();
-                  context.read<DeviceCubit>().toggleSearch();
-                },
-              ),
-              IconButton(
-                onPressed: () => Navigator.pushNamed(ctx, AppRoutes.profile),
-                icon: const Icon(Icons.person),
-              ),
-              IconButton(
-                onPressed: _handleLogout,
-                icon: const Icon(Icons.logout),
-              ),
-            ],
-          ),
-          body: HomeBody(
-            onEdit: _showDeviceDialog,
-            onDelete: context.read<DeviceCubit>().delete,
-          ),
-          floatingActionButton: FloatingActionButton(
-            onPressed: _showDeviceDialog,
-            child: const Icon(Icons.add),
+        return ShakeTorchListener(
+          child: Scaffold(
+            appBar: AppBar(
+              title: isSearching
+                  ? TextField(
+                      controller: _searchController,
+                      autofocus: true,
+                      decoration: const InputDecoration(
+                        hintText: 'Search devices…',
+                        border: InputBorder.none,
+                      ),
+                      onChanged: (q) => context.read<DeviceCubit>().search(q),
+                    )
+                  : const Text('CipherLink IoT'),
+              actions: [
+                IconButton(
+                  icon: Icon(isSearching ? Icons.close : Icons.search),
+                  onPressed: () {
+                    _searchController.clear();
+                    context.read<DeviceCubit>().toggleSearch();
+                  },
+                ),
+                IconButton(
+                  onPressed: () => Navigator.pushNamed(ctx, AppRoutes.profile),
+                  icon: const Icon(Icons.person),
+                ),
+                IconButton(
+                  onPressed: _handleLogout,
+                  icon: const Icon(Icons.logout),
+                ),
+              ],
+            ),
+            body: HomeBody(
+              onEdit: _showDeviceDialog,
+              onDelete: context.read<DeviceCubit>().delete,
+            ),
+            floatingActionButton: FloatingActionButton(
+              onPressed: _showDeviceDialog,
+              child: const Icon(Icons.add),
+            ),
           ),
         );
       },
