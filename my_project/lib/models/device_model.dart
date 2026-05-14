@@ -20,7 +20,24 @@ class DeviceModel {
   final String status;
   final int iconCodePoint;
 
-  IconData get icon => IconData(iconCodePoint, fontFamily: 'MaterialIcons');
+  static const List<IconData> _supportedIcons = [
+    Icons.lock,
+    Icons.videocam,
+    Icons.thermostat,
+    Icons.sensors,
+    Icons.lightbulb,
+    Icons.router,
+    Icons.smart_display,
+    Icons.garage,
+    Icons.water_drop,
+    Icons.bolt,
+  ];
+
+  static final Map<int, IconData> _iconsByCodePoint = {
+    for (final icon in _supportedIcons) icon.codePoint: icon,
+  };
+
+  IconData get icon => _iconsByCodePoint[iconCodePoint] ?? Icons.sensors;
 
   DeviceModel copyWith({String? name, String? status, int? iconCodePoint}) =>
       DeviceModel(
